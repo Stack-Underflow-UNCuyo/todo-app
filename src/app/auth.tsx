@@ -2,6 +2,7 @@ import * as Google from "expo-auth-session/providers/google";
 import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { Ionicons, AntDesign } from "@expo/vector-icons";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -123,9 +124,17 @@ export default function AuthScreen() {
             {state.isLoading ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <Text style={styles.submitText}>
-                {isRegister ? "Register" : "Login"}
-              </Text>
+              <>
+                <Ionicons
+                  name={isRegister ? "person-add-outline" : "log-in-outline"}
+                  size={18}
+                  color="#fff"
+                  style={styles.icon18}
+                />
+                <Text style={styles.submitText}>
+                  {isRegister ? "Register" : "Login"}
+                </Text>
+              </>
             )}
           </Pressable>
 
@@ -140,6 +149,7 @@ export default function AuthScreen() {
             onPress={handleGoogleSignIn}
             disabled={!googleRequest || state.isLoading}
           >
+            <AntDesign name="google" size={18} color="#333" style={styles.icon18} />
             <Text style={styles.googleButtonText}>Sign in with Google</Text>
           </Pressable>
 
@@ -194,10 +204,13 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   submitButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
     backgroundColor: "#007AFF",
     paddingVertical: 16,
     borderRadius: 10,
-    alignItems: "center",
     marginTop: 8,
   },
   disabled: {
@@ -224,9 +237,12 @@ const styles = StyleSheet.create({
     color: "#999",
   },
   googleButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
     paddingVertical: 16,
     borderRadius: 10,
-    alignItems: "center",
     backgroundColor: "#fff",
     borderWidth: 1,
     borderColor: "#ddd",
@@ -242,5 +258,8 @@ const styles = StyleSheet.create({
     fontSize: 15,
     textAlign: "center",
     marginTop: 24,
+  },
+  icon18: {
+    lineHeight: 18,
   },
 });

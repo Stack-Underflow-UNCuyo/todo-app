@@ -10,6 +10,7 @@ import {
   Platform,
   ActivityIndicator,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useDIContainer } from '../core/DIContext';
@@ -179,6 +180,7 @@ export default function Index() {
       <View style={styles.header}>
         <Text style={styles.headerTitle}>My Todos</Text>
         <Pressable onPress={handleLogout} style={styles.logoutButton}>
+          <Ionicons name="log-out-outline" size={16} color="#FF3B30" style={styles.icon16} />
           <Text style={styles.logoutText}>Logout</Text>
         </Pressable>
       </View>
@@ -262,6 +264,7 @@ export default function Index() {
           onPress={handleCreateTodo}
           disabled={!newTodoTitle.trim()}
         >
+          <Ionicons name="add" size={20} color="#fff" style={styles.icon20} />
           <Text style={styles.addButtonText}>Add</Text>
         </Pressable>
       </View>
@@ -307,6 +310,9 @@ const styles = StyleSheet.create({
     color: '#333',
   },
   logoutButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 6,
@@ -354,11 +360,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#f9f9f9',
   },
   addButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 10,
     backgroundColor: '#007AFF',
-    alignItems: 'center',
     justifyContent: 'center',
   },
   addButtonDisabled: {
@@ -368,5 +376,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#fff',
     fontWeight: '600',
+  },
+  icon16: {
+    lineHeight: 16,
+  },
+  icon20: {
+    lineHeight: 20,
   },
 });

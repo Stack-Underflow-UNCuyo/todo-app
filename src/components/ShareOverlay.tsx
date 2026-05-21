@@ -6,6 +6,7 @@ import {
   Pressable,
   StyleSheet,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import BottomSheet, {
   BottomSheetScrollView,
   BottomSheetBackdrop,
@@ -131,6 +132,7 @@ export function ShareOverlay({
                     onPress={() => handleRemove(userId)}
                     disabled={removingUserId === userId}
                   >
+                    <Ionicons name="close-outline" size={14} color="#FF3B30" style={styles.icon14} />
                     <Text style={styles.removeText}>
                       {removingUserId === userId ? 'Removing...' : 'Remove'}
                     </Text>
@@ -164,6 +166,7 @@ export function ShareOverlay({
               onPress={closeSheet}
               disabled={isLoading}
             >
+              <Ionicons name="close-outline" size={18} color="#333" style={styles.icon18} />
               <Text style={styles.cancelText}>Close</Text>
             </Pressable>
             <Pressable
@@ -174,6 +177,7 @@ export function ShareOverlay({
               onPress={handleAdd}
               disabled={!email.trim() || isAdding}
             >
+              <Ionicons name="add" size={18} color="#fff" style={styles.icon18} />
               <Text style={styles.submitText}>
                 {isAdding ? 'Adding...' : 'Add'}
               </Text>
@@ -181,6 +185,7 @@ export function ShareOverlay({
           </View>
         ) : (
           <Pressable style={styles.closeOnly} onPress={closeSheet}>
+            <Ionicons name="close-outline" size={18} color="#fff" style={styles.icon18} />
             <Text style={styles.closeButtonText}>Close</Text>
           </Pressable>
         )}
@@ -232,6 +237,9 @@ const styles = StyleSheet.create({
     color: '#333',
   },
   removeButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 4,
@@ -264,10 +272,13 @@ const styles = StyleSheet.create({
   },
   cancelButton: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
     paddingVertical: 14,
     borderRadius: 8,
     backgroundColor: '#f0f0f0',
-    alignItems: 'center',
   },
   cancelText: {
     fontSize: 16,
@@ -276,10 +287,13 @@ const styles = StyleSheet.create({
   },
   submitButton: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
     paddingVertical: 14,
     borderRadius: 8,
     backgroundColor: '#007AFF',
-    alignItems: 'center',
   },
   submitButtonDisabled: {
     opacity: 0.6,
@@ -290,14 +304,23 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   closeOnly: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
     paddingVertical: 14,
     borderRadius: 8,
     backgroundColor: '#007AFF',
-    alignItems: 'center',
   },
   closeButtonText: {
     fontSize: 16,
     color: '#fff',
     fontWeight: '600',
+  },
+  icon14: {
+    lineHeight: 14,
+  },
+  icon18: {
+    lineHeight: 18,
   },
 });

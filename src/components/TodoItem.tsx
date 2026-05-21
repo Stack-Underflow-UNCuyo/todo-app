@@ -1,4 +1,5 @@
 import { Text, View, Pressable, TextInput, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Todo } from '../core/domain/entities/Todo';
 
 interface TodoItemProps {
@@ -79,6 +80,7 @@ export function TodoItem({
       {isSelected && isEditingTitle ? (
         <View style={styles.editActions}>
           <Pressable style={styles.cancelButton} onPress={onEditCancel}>
+            <Ionicons name="close-outline" size={14} color="#007AFF" style={styles.icon14} />
             <Text style={styles.cancelButtonText}>Cancel</Text>
           </Pressable>
           <Pressable
@@ -89,12 +91,14 @@ export function TodoItem({
             onPress={onEditSubmit}
             disabled={!editingTitle.trim()}
           >
+            <Ionicons name="checkmark-outline" size={14} color="#fff" style={styles.icon14} />
             <Text style={styles.submitButtonText}>Submit</Text>
           </Pressable>
         </View>
       ) : isSelected && isOwner ? (
         <View style={styles.editActions}>
           <Pressable style={styles.editButton} onPress={onEdit}>
+            <Ionicons name="pencil-outline" size={14} color="#007AFF" style={styles.icon14} />
             <Text style={styles.editButtonText}>Edit</Text>
           </Pressable>
           <Pressable
@@ -104,19 +108,21 @@ export function TodoItem({
               onDelete();
             }}
           >
+            <Ionicons name="trash-outline" size={14} color="#fff" style={styles.icon14} />
             <Text style={styles.deleteButtonText}>Delete</Text>
           </Pressable>
         </View>
       ) : isOwner ? (
-        <Pressable
-          onPress={(e) => {
-            e.stopPropagation();
-            onShare();
-          }}
-          style={styles.shareButton}
-        >
-          <Text style={styles.shareButtonText}>Share</Text>
-        </Pressable>
+          <Pressable
+            onPress={(e) => {
+              e.stopPropagation();
+              onShare();
+            }}
+            style={styles.shareButton}
+          >
+            <Ionicons name="people-outline" size={14} color="#007AFF" style={styles.icon14} />
+            <Text style={styles.shareButtonText}>Share</Text>
+          </Pressable>
       ) : isSelected ? (
         <Pressable
           style={styles.deleteButton}
@@ -125,6 +131,7 @@ export function TodoItem({
             onDelete();
           }}
         >
+          <Ionicons name="trash-outline" size={14} color="#fff" style={styles.icon14} />
           <Text style={styles.deleteButtonText}>Delete</Text>
         </Pressable>
       ) : (
@@ -195,6 +202,9 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   editButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 6,
@@ -206,6 +216,9 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   cancelButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 6,
@@ -217,6 +230,9 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   submitButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 6,
@@ -231,6 +247,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   shareButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 6,
@@ -251,6 +270,9 @@ const styles = StyleSheet.create({
     color: '#666',
   },
   deleteButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 6,
@@ -260,5 +282,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#fff',
     fontWeight: '600',
+  },
+  icon14: {
+    lineHeight: 14,
   },
 });
