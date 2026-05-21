@@ -1,5 +1,6 @@
 import * as Google from "expo-auth-session/providers/google";
 import { router } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -12,9 +13,14 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { GOOGLE_CLIENT_ID } from "../../google-config";
+import {
+  GOOGLE_ANDROID_CLIENT_ID,
+  GOOGLE_CLIENT_ID,
+} from "../../google-config";
 import { useDIContainer } from "../core/DIContext";
 import { authReducer, initialAuthState } from "../state/authReducer";
+
+WebBrowser.maybeCompleteAuthSession();
 
 export default function AuthScreen() {
   const { authUseCase } = useDIContainer();
@@ -27,6 +33,11 @@ export default function AuthScreen() {
   const [googleRequest, googleResponse, googlePromptAsync] =
     Google.useIdTokenAuthRequest({
       clientId: GOOGLE_CLIENT_ID,
+      androidClientId: GOOGLE_ANDROID_CLIENT_ID,
+      redirectUri: Platform.select({
+        web: window.location.origin,
+        default: undefined,
+      }),
     });
 
   useEffect(() => {
