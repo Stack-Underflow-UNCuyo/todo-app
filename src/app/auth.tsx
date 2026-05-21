@@ -1,8 +1,8 @@
+import { AntDesign, Ionicons } from "@expo/vector-icons";
 import * as Google from "expo-auth-session/providers/google";
 import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-import { Ionicons, AntDesign } from "@expo/vector-icons";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -80,10 +80,7 @@ export default function AuthScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      <KeyboardAvoidingView
-        style={styles.container}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
+      <KeyboardAvoidingView style={styles.container} behavior="padding">
         <View style={styles.inner}>
           <Text style={styles.title}>
             {isRegister ? "Create Account" : "Sign In"}
@@ -149,7 +146,12 @@ export default function AuthScreen() {
             onPress={handleGoogleSignIn}
             disabled={!googleRequest || state.isLoading}
           >
-            <AntDesign name="google" size={18} color="#333" style={styles.icon18} />
+            <AntDesign
+              name="google"
+              size={18}
+              color="#333"
+              style={styles.icon18}
+            />
             <Text style={styles.googleButtonText}>Sign in with Google</Text>
           </Pressable>
 

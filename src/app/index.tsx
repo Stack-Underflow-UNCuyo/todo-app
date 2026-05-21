@@ -1,41 +1,44 @@
-import { useReducer, useEffect, useCallback, useState } from 'react';
+import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
+import { useCallback, useEffect, useReducer, useState } from "react";
 import {
-  View,
-  Text,
+  ActivityIndicator,
   FlatList,
-  TextInput,
+  KeyboardAvoidingView,
   Pressable,
   StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  ActivityIndicator,
-} from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
-import { useDIContainer } from '../core/DIContext';
-import { todoReducer, initialTodoState } from '../state/todoReducer';
-import { authReducer, initialAuthState } from '../state/authReducer';
-import { TodoItem } from '../components/TodoItem';
-import { ShareOverlay } from '../components/ShareOverlay';
-import { Todo } from '../core/domain/entities/Todo';
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { ShareOverlay } from "../components/ShareOverlay";
+import { TodoItem } from "../components/TodoItem";
+import { useDIContainer } from "../core/DIContext";
+import { Todo } from "../core/domain/entities/Todo";
+import { authReducer, initialAuthState } from "../state/authReducer";
+import { initialTodoState, todoReducer } from "../state/todoReducer";
 
 export default function Index() {
   const { authUseCase, todoUseCase } = useDIContainer();
   const [authState, authDispatch] = useReducer(authReducer, initialAuthState);
   const [todoState, todoDispatch] = useReducer(todoReducer, initialTodoState);
-  const [newTodoTitle, setNewTodoTitle] = useState('');
+  const [newTodoTitle, setNewTodoTitle] = useState("");
   const [sharingTodo, setSharingTodo] = useState<Todo | null>(null);
-  const [sharedUserEmails, setSharedUserEmails] = useState<Record<string, string>>({});
-  const [ownerEmailMap, setOwnerEmailMap] = useState<Record<string, string>>({});
-  const [editingTitle, setEditingTitle] = useState('');
+  const [sharedUserEmails, setSharedUserEmails] = useState<
+    Record<string, string>
+  >({});
+  const [ownerEmailMap, setOwnerEmailMap] = useState<Record<string, string>>(
+    {},
+  );
+  const [editingTitle, setEditingTitle] = useState("");
   const [isEditingTitle, setIsEditingTitle] = useState(false);
 
   useEffect(() => {
     const unsubscribe = authUseCase.onAuthStateChanged((user) => {
-      authDispatch({ type: 'SET_USER', payload: user });
+      authDispatch({ type: "SET_USER", payload: user });
       if (!user) {
-        router.replace('/auth');
+        router.replace("/auth");
       }
     });
     return unsubscribe;
@@ -45,7 +48,7 @@ export default function Index() {
     const userId = authState.user?.id;
     if (!userId) return;
     const unsubscribe = todoUseCase.observeTodos(userId, (todos) => {
-      todoDispatch({ type: 'SET_TODOS', payload: todos });
+      todoDispatch({ type: "SET_TODOS", payload: todos });
     });
     return unsubscribe;
   }, [authState.user?.id, todoUseCase]);
@@ -59,11 +62,11 @@ export default function Index() {
   const handleCreateTodo = useCallback(async () => {
     if (!newTodoTitle.trim() || !authState.user) return;
     const title = newTodoTitle.trim();
-    setNewTodoTitle('');
+    setNewTodoTitle("");
     try {
       await todoUseCase.createTodo(title, authState.user.id);
     } catch (e: any) {
-      todoDispatch({ type: 'SET_ERROR', payload: e.message });
+      todoDispatch({ type: "SET_ERROR", payload: e.message });
     }
   }, [newTodoTitle, authState.user, todoUseCase]);
 
@@ -72,7 +75,7 @@ export default function Index() {
       try {
         await todoUseCase.toggleTodo(todoId, isCompleted);
       } catch (e: any) {
-        todoDispatch({ type: 'SET_ERROR', payload: e.message });
+        todoDispatch({ type: "SET_ERROR", payload: e.message });
       }
     },
     [todoUseCase],
@@ -83,7 +86,7 @@ export default function Index() {
       try {
         await todoUseCase.updateTodo(todoId, title);
       } catch (e: any) {
-        todoDispatch({ type: 'SET_ERROR', payload: e.message });
+        todoDispatch({ type: "SET_ERROR", payload: e.message });
       }
     },
     [todoUseCase],
@@ -100,9 +103,9 @@ export default function Index() {
         } else {
           await todoUseCase.removeShare(todo.id, userId);
         }
-        todoDispatch({ type: 'CLEAR_SELECTED_TODO_ID' });
+        todoDispatch({ type: "CLEAR_SELECTED_TODO_ID" });
       } catch (e: any) {
-        todoDispatch({ type: 'SET_ERROR', payload: e.message });
+        todoDispatch({ type: "SET_ERROR", payload: e.message });
       }
     },
     [authState.user?.id, todoUseCase],
@@ -173,111 +176,115 @@ export default function Index() {
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      <KeyboardAvoidingView
-        style={styles.container}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>My Todos</Text>
-        <Pressable onPress={handleLogout} style={styles.logoutButton}>
-          <Ionicons name="log-out-outline" size={16} color="#FF3B30" style={styles.icon16} />
-          <Text style={styles.logoutText}>Logout</Text>
-        </Pressable>
-      </View>
-
-      <View
-        style={styles.listWrapper}
-        onStartShouldSetResponder={() => {
-          if (todoState.selectedTodoId && !isEditingTitle) {
-            todoDispatch({ type: 'CLEAR_SELECTED_TODO_ID' });
-          }
-          return false;
-        }}
-      >
-        <FlatList
-          data={todoState.todos}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <TodoItem
-              todo={item}
-              currentUserId={authState.user!.id}
-              isSelected={item.id === todoState.selectedTodoId}
-              isEditingTitle={isEditingTitle}
-              editingTitle={editingTitle}
-              ownerEmailMap={ownerEmailMap}
-              onToggle={() => handleToggleTodo(item.id, !item.isCompleted)}
-              onShare={() => openShareOverlay(item)}
-              onLongPress={() => {
-                setEditingTitle(item.title);
-                setIsEditingTitle(false);
-                todoDispatch({
-                  type: 'SET_SELECTED_TODO_ID',
-                  payload: item.id,
-                });
-              }}
-              onEdit={() => setIsEditingTitle(true)}
-              onDelete={() => handleDeleteTodo(item)}
-              onEditTitleChange={setEditingTitle}
-              onEditSubmit={() => {
-                const id = todoState.selectedTodoId;
-                if (id && editingTitle.trim()) {
-                  handleUpdateTodo(id, editingTitle.trim());
-                }
-                setIsEditingTitle(false);
-                todoDispatch({ type: 'CLEAR_SELECTED_TODO_ID' });
-              }}
-              onEditCancel={() => {
-                setIsEditingTitle(false);
-                todoDispatch({ type: 'CLEAR_SELECTED_TODO_ID' });
-              }}
+      <KeyboardAvoidingView style={styles.container} behavior="padding">
+        <View style={styles.header}>
+          <Text style={styles.headerTitle}>My Todos</Text>
+          <Pressable onPress={handleLogout} style={styles.logoutButton}>
+            <Ionicons
+              name="log-out-outline"
+              size={16}
+              color="#FF3B30"
+              style={styles.icon16}
             />
-          )}
-          ListEmptyComponent={
-            !todoState.isLoading ? (
-              <View style={styles.emptyList}>
-                <Text style={styles.emptyText}>
-                  No todos yet. Create one below!
-                </Text>
-              </View>
-            ) : null
-          }
-          contentContainerStyle={
-            todoState.todos.length === 0 ? styles.emptyListContainer : undefined
-          }
-        />
-      </View>
+            <Text style={styles.logoutText}>Logout</Text>
+          </Pressable>
+        </View>
 
-      <View style={styles.inputContainer}>
-        <TextInput
-          style={styles.input}
-          placeholder="What needs to be done?"
-          value={newTodoTitle}
-          onChangeText={setNewTodoTitle}
-          onSubmitEditing={handleCreateTodo}
-          returnKeyType="done"
-        />
-        <Pressable
-          style={[
-            styles.addButton,
-            !newTodoTitle.trim() && styles.addButtonDisabled,
-          ]}
-          onPress={handleCreateTodo}
-          disabled={!newTodoTitle.trim()}
+        <View
+          style={styles.listWrapper}
+          onStartShouldSetResponder={() => {
+            if (todoState.selectedTodoId && !isEditingTitle) {
+              todoDispatch({ type: "CLEAR_SELECTED_TODO_ID" });
+            }
+            return false;
+          }}
         >
-          <Ionicons name="add" size={20} color="#fff" style={styles.icon20} />
-          <Text style={styles.addButtonText}>Add</Text>
-        </Pressable>
-      </View>
+          <FlatList
+            data={todoState.todos}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <TodoItem
+                todo={item}
+                currentUserId={authState.user!.id}
+                isSelected={item.id === todoState.selectedTodoId}
+                isEditingTitle={isEditingTitle}
+                editingTitle={editingTitle}
+                ownerEmailMap={ownerEmailMap}
+                onToggle={() => handleToggleTodo(item.id, !item.isCompleted)}
+                onShare={() => openShareOverlay(item)}
+                onLongPress={() => {
+                  setEditingTitle(item.title);
+                  setIsEditingTitle(false);
+                  todoDispatch({
+                    type: "SET_SELECTED_TODO_ID",
+                    payload: item.id,
+                  });
+                }}
+                onEdit={() => setIsEditingTitle(true)}
+                onDelete={() => handleDeleteTodo(item)}
+                onEditTitleChange={setEditingTitle}
+                onEditSubmit={() => {
+                  const id = todoState.selectedTodoId;
+                  if (id && editingTitle.trim()) {
+                    handleUpdateTodo(id, editingTitle.trim());
+                  }
+                  setIsEditingTitle(false);
+                  todoDispatch({ type: "CLEAR_SELECTED_TODO_ID" });
+                }}
+                onEditCancel={() => {
+                  setIsEditingTitle(false);
+                  todoDispatch({ type: "CLEAR_SELECTED_TODO_ID" });
+                }}
+              />
+            )}
+            ListEmptyComponent={
+              !todoState.isLoading ? (
+                <View style={styles.emptyList}>
+                  <Text style={styles.emptyText}>
+                    No todos yet. Create one below!
+                  </Text>
+                </View>
+              ) : null
+            }
+            contentContainerStyle={
+              todoState.todos.length === 0
+                ? styles.emptyListContainer
+                : undefined
+            }
+          />
+        </View>
 
-      <ShareOverlay
-        visible={sharingTodo !== null}
-        todo={sharingTodo}
-        currentUserId={authState.user?.id ?? ''}
-        userEmails={sharedUserEmails}
-        onClose={() => setSharingTodo(null)}
-        onAddShare={handleAddShare}
-        onRemoveShare={handleRemoveShare}
-      />
+        <View style={styles.inputContainer}>
+          <TextInput
+            style={styles.input}
+            placeholder="What needs to be done?"
+            value={newTodoTitle}
+            onChangeText={setNewTodoTitle}
+            onSubmitEditing={handleCreateTodo}
+            returnKeyType="done"
+          />
+          <Pressable
+            style={[
+              styles.addButton,
+              !newTodoTitle.trim() && styles.addButtonDisabled,
+            ]}
+            onPress={handleCreateTodo}
+            disabled={!newTodoTitle.trim()}
+          >
+            <Ionicons name="add" size={20} color="#fff" style={styles.icon20} />
+            <Text style={styles.addButtonText}>Add</Text>
+          </Pressable>
+        </View>
+
+        <ShareOverlay
+          visible={sharingTodo !== null}
+          todo={sharingTodo}
+          currentUserId={authState.user?.id ?? ""}
+          userEmails={sharedUserEmails}
+          onClose={() => setSharingTodo(null)}
+          onAddShare={handleAddShare}
+          onRemoveShare={handleRemoveShare}
+        />
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -286,42 +293,42 @@ export default function Index() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
   },
   centered: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#fff',
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#fff",
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-    backgroundColor: '#fff',
+    borderBottomColor: "#eee",
+    backgroundColor: "#fff",
   },
   headerTitle: {
     fontSize: 22,
-    fontWeight: '700',
-    color: '#333',
+    fontWeight: "700",
+    color: "#333",
   },
   logoutButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 4,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 6,
-    backgroundColor: '#f0f0f0',
+    backgroundColor: "#f0f0f0",
   },
   logoutText: {
     fontSize: 15,
-    color: '#FF3B30',
-    fontWeight: '500',
+    color: "#FF3B30",
+    fontWeight: "500",
   },
   listWrapper: {
     flex: 1,
@@ -331,51 +338,51 @@ const styles = StyleSheet.create({
   },
   emptyList: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     padding: 40,
   },
   emptyText: {
     fontSize: 16,
-    color: '#999',
-    textAlign: 'center',
+    color: "#999",
+    textAlign: "center",
   },
   inputContainer: {
-    flexDirection: 'row',
+    flexDirection: "row",
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderTopWidth: 1,
-    borderTopColor: '#eee',
-    backgroundColor: '#fff',
+    borderTopColor: "#eee",
+    backgroundColor: "#fff",
     gap: 8,
   },
   input: {
     flex: 1,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: "#ddd",
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: "#f9f9f9",
   },
   addButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 4,
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 10,
-    backgroundColor: '#007AFF',
-    justifyContent: 'center',
+    backgroundColor: "#007AFF",
+    justifyContent: "center",
   },
   addButtonDisabled: {
     opacity: 0.5,
   },
   addButtonText: {
     fontSize: 16,
-    color: '#fff',
-    fontWeight: '600',
+    color: "#fff",
+    fontWeight: "600",
   },
   icon16: {
     lineHeight: 16,

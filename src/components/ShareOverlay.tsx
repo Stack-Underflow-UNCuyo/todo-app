@@ -1,18 +1,13 @@
-import { useState, useRef, useMemo, useCallback } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  Pressable,
-  StyleSheet,
-} from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from "@expo/vector-icons";
+import type { BottomSheetBackdropProps } from "@gorhom/bottom-sheet";
 import BottomSheet, {
-  BottomSheetScrollView,
   BottomSheetBackdrop,
-} from '@gorhom/bottom-sheet';
-import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
-import { Todo } from '../core/domain/entities/Todo';
+  BottomSheetScrollView,
+  BottomSheetTextInput,
+} from "@gorhom/bottom-sheet";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Todo } from "../core/domain/entities/Todo";
 
 interface ShareOverlayProps {
   visible: boolean;
@@ -33,7 +28,7 @@ export function ShareOverlay({
   onAddShare,
   onRemoveShare,
 }: ShareOverlayProps) {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState("");
   const [isAdding, setIsAdding] = useState(false);
   const [removingUserId, setRemovingUserId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -46,7 +41,7 @@ export function ShareOverlay({
   const sharedUserIds = todo?.sharedWith ?? [];
   const isLoading = isAdding || removingUserId !== null;
 
-  const snapPoints = useMemo(() => ['50%'], []);
+  const snapPoints = useMemo(() => ["50%"], []);
 
   const handleAdd = async () => {
     if (!email.trim()) return;
@@ -54,7 +49,7 @@ export function ShareOverlay({
     setError(null);
     try {
       await onAddShare(email.trim());
-      setEmail('');
+      setEmail("");
     } catch (e: any) {
       setError(e.message);
     } finally {
@@ -132,9 +127,14 @@ export function ShareOverlay({
                     onPress={() => handleRemove(userId)}
                     disabled={removingUserId === userId}
                   >
-                    <Ionicons name="close-outline" size={14} color="#FF3B30" style={styles.icon14} />
+                    <Ionicons
+                      name="close-outline"
+                      size={14}
+                      color="#FF3B30"
+                      style={styles.icon14}
+                    />
                     <Text style={styles.removeText}>
-                      {removingUserId === userId ? 'Removing...' : 'Remove'}
+                      {removingUserId === userId ? "Removing..." : "Remove"}
                     </Text>
                   </Pressable>
                 )}
@@ -144,7 +144,7 @@ export function ShareOverlay({
         )}
 
         {isOwner && (
-          <TextInput
+          <BottomSheetTextInput
             style={styles.input}
             placeholder="Enter email to share with"
             value={email}
@@ -166,7 +166,12 @@ export function ShareOverlay({
               onPress={closeSheet}
               disabled={isLoading}
             >
-              <Ionicons name="close-outline" size={18} color="#333" style={styles.icon18} />
+              <Ionicons
+                name="close-outline"
+                size={18}
+                color="#333"
+                style={styles.icon18}
+              />
               <Text style={styles.cancelText}>Close</Text>
             </Pressable>
             <Pressable
@@ -177,15 +182,25 @@ export function ShareOverlay({
               onPress={handleAdd}
               disabled={!email.trim() || isAdding}
             >
-              <Ionicons name="add" size={18} color="#fff" style={styles.icon18} />
+              <Ionicons
+                name="add"
+                size={18}
+                color="#fff"
+                style={styles.icon18}
+              />
               <Text style={styles.submitText}>
-                {isAdding ? 'Adding...' : 'Add'}
+                {isAdding ? "Adding..." : "Add"}
               </Text>
             </Pressable>
           </View>
         ) : (
           <Pressable style={styles.closeOnly} onPress={closeSheet}>
-            <Ionicons name="close-outline" size={18} color="#fff" style={styles.icon18} />
+            <Ionicons
+              name="close-outline"
+              size={18}
+              color="#fff"
+              style={styles.icon18}
+            />
             <Text style={styles.closeButtonText}>Close</Text>
           </Pressable>
         )}
@@ -199,7 +214,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 5,
     borderRadius: 2.5,
-    backgroundColor: '#ddd',
+    backgroundColor: "#ddd",
   },
   scrollContent: {
     paddingHorizontal: 24,
@@ -207,9 +222,9 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: "600",
     marginBottom: 20,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: 8,
   },
   sharedList: {
@@ -217,105 +232,105 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#666',
+    fontWeight: "600",
+    color: "#666",
     marginBottom: 10,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
   },
   sharedRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingVertical: 8,
     paddingHorizontal: 4,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    borderBottomColor: "#f0f0f0",
   },
   sharedEmail: {
     flex: 1,
     fontSize: 15,
-    color: '#333',
+    color: "#333",
   },
   removeButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 4,
-    backgroundColor: '#ffe0dd',
+    backgroundColor: "#ffe0dd",
   },
   removeButtonDisabled: {
     opacity: 0.5,
   },
   removeText: {
     fontSize: 13,
-    color: '#FF3B30',
-    fontWeight: '500',
+    color: "#FF3B30",
+    fontWeight: "500",
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: "#ddd",
     borderRadius: 10,
     padding: 14,
     fontSize: 16,
     marginBottom: 16,
   },
   error: {
-    color: '#FF3B30',
+    color: "#FF3B30",
     fontSize: 14,
     marginBottom: 16,
   },
   actions: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 12,
   },
   cancelButton: {
     flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: 6,
     paddingVertical: 14,
     borderRadius: 8,
-    backgroundColor: '#f0f0f0',
+    backgroundColor: "#f0f0f0",
   },
   cancelText: {
     fontSize: 16,
-    color: '#333',
-    fontWeight: '500',
+    color: "#333",
+    fontWeight: "500",
   },
   submitButton: {
     flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: 6,
     paddingVertical: 14,
     borderRadius: 8,
-    backgroundColor: '#007AFF',
+    backgroundColor: "#007AFF",
   },
   submitButtonDisabled: {
     opacity: 0.6,
   },
   submitText: {
     fontSize: 16,
-    color: '#fff',
-    fontWeight: '600',
+    color: "#fff",
+    fontWeight: "600",
   },
   closeOnly: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: 6,
     paddingVertical: 14,
     borderRadius: 8,
-    backgroundColor: '#007AFF',
+    backgroundColor: "#007AFF",
   },
   closeButtonText: {
     fontSize: 16,
-    color: '#fff',
-    fontWeight: '600',
+    color: "#fff",
+    fontWeight: "600",
   },
   icon14: {
     lineHeight: 14,
